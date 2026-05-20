@@ -51,6 +51,7 @@ use codex_git_utils::collect_git_info;
 use codex_git_utils::get_git_repo_root;
 use codex_protocol::protocol::GitInfo as ProtocolGitInfo;
 use codex_protocol::protocol::InitialHistory;
+use codex_protocol::protocol::ProjectIdentity;
 use codex_protocol::protocol::ResumedHistory;
 use codex_protocol::protocol::RolloutItem;
 use codex_protocol::protocol::RolloutLine;
@@ -83,6 +84,7 @@ pub enum RolloutRecorderParams {
         forked_from_id: Option<ThreadId>,
         source: SessionSource,
         thread_source: Option<ThreadSource>,
+        project: Option<ProjectIdentity>,
         base_instructions: BaseInstructions,
         dynamic_tools: Vec<DynamicToolSpec>,
     },
@@ -158,6 +160,7 @@ impl RolloutRecorderParams {
         forked_from_id: Option<ThreadId>,
         source: SessionSource,
         thread_source: Option<ThreadSource>,
+        project: Option<ProjectIdentity>,
         base_instructions: BaseInstructions,
         dynamic_tools: Vec<DynamicToolSpec>,
     ) -> Self {
@@ -166,6 +169,7 @@ impl RolloutRecorderParams {
             forked_from_id,
             source,
             thread_source,
+            project,
             base_instructions,
             dynamic_tools,
         }
@@ -654,6 +658,7 @@ impl RolloutRecorder {
                 forked_from_id,
                 source,
                 thread_source,
+                project,
                 base_instructions,
                 dynamic_tools,
             } => {
@@ -690,6 +695,7 @@ impl RolloutRecorder {
                         Some(dynamic_tools)
                     },
                     memory_mode: (!config.generate_memories()).then_some("disabled".to_string()),
+                    project,
                 };
 
                 (None, Some(log_file_info), path, Some(session_meta))

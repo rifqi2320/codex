@@ -17,6 +17,12 @@ SELECT
     threads.agent_nickname,
     threads.agent_role,
     threads.agent_path,
+    threads.project_id,
+    threads.project_kind,
+    threads.project_display_name,
+    threads.project_workspace_file_uri,
+    threads.project_root_uris,
+    threads.project_fingerprint_version,
     threads.model_provider,
     threads.model,
     threads.reasoning_effort,
@@ -532,8 +538,14 @@ INSERT INTO threads (
     git_sha,
     git_branch,
     git_origin_url,
-    memory_mode
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    memory_mode,
+    project_id,
+    project_kind,
+    project_display_name,
+    project_workspace_file_uri,
+    project_root_uris,
+    project_fingerprint_version
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO NOTHING
             "#,
         )
@@ -574,6 +586,12 @@ ON CONFLICT(id) DO NOTHING
         .bind(metadata.git_branch.as_deref())
         .bind(metadata.git_origin_url.as_deref())
         .bind("enabled")
+        .bind(project_id(metadata))
+        .bind(project_kind(metadata))
+        .bind(project_display_name(metadata))
+        .bind(project_workspace_file_uri(metadata))
+        .bind(project_root_uris(metadata)?)
+        .bind(project_fingerprint_version(metadata))
         .execute(self.pool.as_ref())
         .await?;
         self.insert_thread_spawn_edge_from_source_if_absent(metadata.id, metadata.source.as_str())
@@ -738,8 +756,14 @@ INSERT INTO threads (
     git_sha,
     git_branch,
     git_origin_url,
-    memory_mode
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    memory_mode,
+    project_id,
+    project_kind,
+    project_display_name,
+    project_workspace_file_uri,
+    project_root_uris,
+    project_fingerprint_version
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO UPDATE SET
     rollout_path = excluded.rollout_path,
     created_at = excluded.created_at,
@@ -751,6 +775,12 @@ ON CONFLICT(id) DO UPDATE SET
     agent_nickname = excluded.agent_nickname,
     agent_role = excluded.agent_role,
     agent_path = excluded.agent_path,
+    project_id = excluded.project_id,
+    project_kind = excluded.project_kind,
+    project_display_name = excluded.project_display_name,
+    project_workspace_file_uri = excluded.project_workspace_file_uri,
+    project_root_uris = excluded.project_root_uris,
+    project_fingerprint_version = excluded.project_fingerprint_version,
     model_provider = excluded.model_provider,
     model = excluded.model,
     reasoning_effort = excluded.reasoning_effort,
@@ -806,6 +836,12 @@ ON CONFLICT(id) DO UPDATE SET
         .bind(metadata.git_branch.as_deref())
         .bind(metadata.git_origin_url.as_deref())
         .bind(creation_memory_mode.unwrap_or("enabled"))
+        .bind(project_id(metadata))
+        .bind(project_kind(metadata))
+        .bind(project_display_name(metadata))
+        .bind(project_workspace_file_uri(metadata))
+        .bind(project_root_uris(metadata)?)
+        .bind(project_fingerprint_version(metadata))
         .execute(self.pool.as_ref())
         .await?;
         self.insert_thread_spawn_edge_from_source_if_absent(metadata.id, metadata.source.as_str())
@@ -1011,6 +1047,12 @@ SELECT
     threads.agent_nickname,
     threads.agent_role,
     threads.agent_path,
+    threads.project_id,
+    threads.project_kind,
+    threads.project_display_name,
+    threads.project_workspace_file_uri,
+    threads.project_root_uris,
+    threads.project_fingerprint_version,
     threads.model_provider,
     threads.model,
     threads.reasoning_effort,
@@ -1182,6 +1224,51 @@ fn metadata_preview(metadata: &crate::ThreadMetadata) -> &str {
         .as_deref()
         .or(metadata.first_user_message.as_deref())
         .unwrap_or_default()
+}
+
+fn project_id(metadata: &crate::ThreadMetadata) -> Option<&str> {
+    metadata
+        .project
+        .as_ref()
+        .and_then(|project| project.project_id.as_deref())
+}
+
+fn project_kind(metadata: &crate::ThreadMetadata) -> Option<String> {
+    metadata.project.as_ref().and_then(|project| {
+        serde_json::to_value(project.project_kind)
+            .ok()
+            .and_then(|value| value.as_str().map(str::to_string))
+    })
+}
+
+fn project_display_name(metadata: &crate::ThreadMetadata) -> Option<&str> {
+    metadata
+        .project
+        .as_ref()
+        .map(|project| project.display_name.as_str())
+}
+
+fn project_workspace_file_uri(metadata: &crate::ThreadMetadata) -> Option<&str> {
+    metadata
+        .project
+        .as_ref()
+        .and_then(|project| project.workspace_file_uri.as_deref())
+}
+
+fn project_root_uris(metadata: &crate::ThreadMetadata) -> anyhow::Result<Option<String>> {
+    metadata
+        .project
+        .as_ref()
+        .map(|project| serde_json::to_string(&project.root_uris))
+        .transpose()
+        .map_err(Into::into)
+}
+
+fn project_fingerprint_version(metadata: &crate::ThreadMetadata) -> Option<i64> {
+    metadata
+        .project
+        .as_ref()
+        .map(|project| project.fingerprint_version)
 }
 
 #[cfg(test)]
@@ -1430,6 +1517,7 @@ mod tests {
                 base_instructions: None,
                 dynamic_tools: None,
                 memory_mode: Some("polluted".to_string()),
+                project: None,
             },
             git: None,
         })];
@@ -1489,6 +1577,7 @@ mod tests {
                 base_instructions: None,
                 dynamic_tools: None,
                 memory_mode: None,
+                project: None,
             },
             git: Some(GitInfo {
                 commit_hash: Some(codex_git_utils::GitSha::new("rollout-sha")),

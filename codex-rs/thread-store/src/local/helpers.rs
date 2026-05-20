@@ -138,6 +138,7 @@ pub(super) fn stored_thread_from_rollout_item(
         agent_nickname: item.agent_nickname,
         agent_role: item.agent_role,
         agent_path: None,
+        project: None,
         git_info,
         approval_mode: AskForApproval::OnRequest,
         sandbox_policy: SandboxPolicy::new_read_only_policy(),

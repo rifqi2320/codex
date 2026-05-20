@@ -69,6 +69,7 @@ impl ThreadMetadataSync {
             updated_at: Some(created_at),
             source: Some(params.source.clone()),
             thread_source: Some(params.thread_source),
+            project: Some(params.project.clone()),
             agent_nickname: Some(params.source.get_nickname()),
             agent_role: Some(params.source.get_agent_role()),
             agent_path: Some(params.source.get_agent_path().map(Into::into)),
@@ -205,6 +206,7 @@ impl ThreadMetadataSync {
                     update.created_at = parse_session_timestamp(meta_line.meta.timestamp.as_str());
                     update.source = Some(meta_line.meta.source.clone());
                     update.thread_source = Some(meta_line.meta.thread_source);
+                    update.project = Some(meta_line.meta.project.clone());
                     update.agent_nickname = Some(meta_line.meta.agent_nickname.clone());
                     update.agent_role = Some(meta_line.meta.agent_role.clone());
                     update.agent_path = Some(meta_line.meta.agent_path.clone());

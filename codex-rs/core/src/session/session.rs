@@ -7,6 +7,7 @@ use codex_protocol::SessionId;
 use codex_protocol::config_types::ServiceTier;
 use codex_protocol::permissions::FileSystemPath;
 use codex_protocol::permissions::FileSystemSpecialPath;
+use codex_protocol::protocol::ProjectIdentity;
 use codex_protocol::protocol::ThreadSource;
 use codex_protocol::protocol::TurnEnvironmentSelection;
 use tokio::sync::Semaphore;
@@ -95,6 +96,8 @@ pub(crate) struct SessionConfiguration {
     pub(super) session_source: SessionSource,
     /// Optional analytics source classification for this thread.
     pub(super) thread_source: Option<ThreadSource>,
+    /// Optional IDE workspace/project identity captured at thread creation.
+    pub(super) project: Option<ProjectIdentity>,
     pub(super) dynamic_tools: Vec<DynamicToolSpec>,
     pub(super) persist_extended_history: bool,
     pub(super) inherited_shell_snapshot: Option<Arc<ShellSnapshot>>,
@@ -184,6 +187,7 @@ impl SessionConfiguration {
             collaboration_mode: self.collaboration_mode.clone(),
             session_source: self.session_source.clone(),
             thread_source: self.thread_source,
+            project: self.project.clone(),
         }
     }
 
@@ -515,6 +519,7 @@ impl Session {
                                 forked_from_id,
                                 source: session_source,
                                 thread_source: session_configuration.thread_source,
+                                project: session_configuration.project.clone(),
                                 base_instructions: BaseInstructions {
                                     text: session_configuration.base_instructions.clone(),
                                 },

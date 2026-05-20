@@ -4,6 +4,7 @@ use chrono::Utc;
 use codex_protocol::ThreadId;
 use codex_protocol::openai_models::ReasoningEffort;
 use codex_protocol::protocol::AskForApproval;
+use codex_protocol::protocol::ProjectIdentity;
 use codex_protocol::protocol::SandboxPolicy;
 use codex_protocol::protocol::SessionSource;
 use codex_protocol::protocol::ThreadSource;
@@ -77,6 +78,8 @@ pub struct ThreadMetadata {
     pub agent_role: Option<String>,
     /// Optional canonical agent path assigned to an AgentControl-spawned sub-agent.
     pub agent_path: Option<String>,
+    /// Optional IDE workspace/project identity captured at creation.
+    pub project: Option<ProjectIdentity>,
     /// The model provider identifier.
     pub model_provider: String,
     /// The latest observed model for the thread.
@@ -130,6 +133,8 @@ pub struct ThreadMetadataBuilder {
     pub agent_role: Option<String>,
     /// Optional canonical agent path assigned to the session.
     pub agent_path: Option<String>,
+    /// Optional IDE workspace/project identity captured at creation.
+    pub project: Option<ProjectIdentity>,
     /// The model provider identifier, if known.
     pub model_provider: Option<String>,
     /// The working directory for the thread.
@@ -168,6 +173,7 @@ impl ThreadMetadataBuilder {
             agent_nickname: None,
             agent_role: None,
             agent_path: None,
+            project: None,
             model_provider: None,
             cwd: PathBuf::new(),
             cli_version: None,
@@ -203,6 +209,7 @@ impl ThreadMetadataBuilder {
                 .agent_path
                 .clone()
                 .or_else(|| self.source.get_agent_path().map(Into::into)),
+            project: self.project.clone(),
             model_provider: self
                 .model_provider
                 .clone()
@@ -265,6 +272,9 @@ impl ThreadMetadata {
         }
         if self.agent_path != other.agent_path {
             diffs.push("agent_path");
+        }
+        if self.project != other.project {
+            diffs.push("project");
         }
         if self.model_provider != other.model_provider {
             diffs.push("model_provider");
@@ -330,6 +340,12 @@ pub(crate) struct ThreadRow {
     agent_nickname: Option<String>,
     agent_role: Option<String>,
     agent_path: Option<String>,
+    project_id: Option<String>,
+    project_kind: Option<String>,
+    project_display_name: Option<String>,
+    project_workspace_file_uri: Option<String>,
+    project_root_uris: Option<String>,
+    project_fingerprint_version: Option<i64>,
     model_provider: String,
     model: Option<String>,
     reasoning_effort: Option<String>,
@@ -359,6 +375,12 @@ impl ThreadRow {
             agent_nickname: row.try_get("agent_nickname")?,
             agent_role: row.try_get("agent_role")?,
             agent_path: row.try_get("agent_path")?,
+            project_id: row.try_get("project_id")?,
+            project_kind: row.try_get("project_kind")?,
+            project_display_name: row.try_get("project_display_name")?,
+            project_workspace_file_uri: row.try_get("project_workspace_file_uri")?,
+            project_root_uris: row.try_get("project_root_uris")?,
+            project_fingerprint_version: row.try_get("project_fingerprint_version")?,
             model_provider: row.try_get("model_provider")?,
             model: row.try_get("model")?,
             reasoning_effort: row.try_get("reasoning_effort")?,
@@ -392,6 +414,12 @@ impl TryFrom<ThreadRow> for ThreadMetadata {
             agent_nickname,
             agent_role,
             agent_path,
+            project_id,
+            project_kind,
+            project_display_name,
+            project_workspace_file_uri,
+            project_root_uris,
+            project_fingerprint_version,
             model_provider,
             model,
             reasoning_effort,
@@ -412,6 +440,28 @@ impl TryFrom<ThreadRow> for ThreadMetadata {
             .map(|thread_source| thread_source.parse())
             .transpose()
             .map_err(anyhow::Error::msg)?;
+        let project = match (
+            project_kind,
+            project_display_name,
+            project_fingerprint_version,
+        ) {
+            (Some(project_kind), Some(display_name), Some(fingerprint_version)) => {
+                let project_kind = serde_json::from_value(serde_json::Value::String(project_kind))?;
+                let root_uris = project_root_uris
+                    .map(|value| serde_json::from_str(&value))
+                    .transpose()?
+                    .unwrap_or_default();
+                Some(ProjectIdentity {
+                    project_id,
+                    project_kind,
+                    display_name,
+                    workspace_file_uri: project_workspace_file_uri,
+                    root_uris,
+                    fingerprint_version,
+                })
+            }
+            _ => None,
+        };
         Ok(Self {
             id: ThreadId::try_from(id)?,
             rollout_path: PathBuf::from(rollout_path),
@@ -422,6 +472,7 @@ impl TryFrom<ThreadRow> for ThreadMetadata {
             agent_nickname,
             agent_role,
             agent_path,
+            project,
             model_provider,
             model,
             reasoning_effort: reasoning_effort
@@ -509,6 +560,7 @@ mod tests {
             agent_nickname: None,
             agent_role: None,
             agent_path: None,
+            project: None,
             model_provider: "openai".to_string(),
             model: Some("gpt-5".to_string()),
             reasoning_effort: reasoning_effort.map(str::to_string),

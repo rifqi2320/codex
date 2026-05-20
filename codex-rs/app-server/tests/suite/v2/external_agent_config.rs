@@ -332,6 +332,7 @@ async fn external_agent_config_import_creates_session_rollouts() -> Result<()> {
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -501,6 +502,7 @@ async fn external_agent_config_import_accepts_detected_session_payload_after_res
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -587,6 +589,7 @@ async fn external_agent_config_import_skips_already_imported_session_versions() 
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -725,6 +728,7 @@ async fn external_agent_config_import_returns_before_background_session_import_f
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -809,6 +813,7 @@ async fn external_agent_config_import_rejects_undetected_session_paths() -> Resu
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -932,6 +937,7 @@ async fn external_agent_config_import_compacts_huge_session_before_first_follow_
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })

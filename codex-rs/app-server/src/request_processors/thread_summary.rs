@@ -271,6 +271,7 @@ pub(crate) fn summary_to_thread(
         source: source.into(),
         thread_source: None,
         git_info,
+        project: None,
         name: None,
         turns: Vec::new(),
     }

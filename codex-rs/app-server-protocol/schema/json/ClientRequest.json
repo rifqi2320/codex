@@ -1892,6 +1892,54 @@
       ],
       "type": "object"
     },
+    "ProjectIdentity": {
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "fingerprintVersion": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectKind": {
+          "$ref": "#/definitions/ProjectKind"
+        },
+        "rootUris": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "workspaceFileUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "displayName",
+        "fingerprintVersion",
+        "projectKind",
+        "rootUris"
+      ],
+      "type": "object"
+    },
+    "ProjectKind": {
+      "enum": [
+        "singleFolder",
+        "multiRoot",
+        "workspaceFile",
+        "unscoped"
+      ],
+      "type": "string"
+    },
     "RealtimeOutputModality": {
       "enum": [
         "text",
@@ -3147,6 +3195,64 @@
       ],
       "type": "string"
     },
+    "ThreadHistoryScope": {
+      "oneOf": [
+        {
+          "properties": {
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "enum": [
+                "currentProject"
+              ],
+              "title": "CurrentProjectThreadHistoryScopeType",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "CurrentProjectThreadHistoryScope",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "allProjects"
+              ],
+              "title": "AllProjectsThreadHistoryScopeType",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "AllProjectsThreadHistoryScope",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "unassigned"
+              ],
+              "title": "UnassignedThreadHistoryScopeType",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "UnassignedThreadHistoryScope",
+          "type": "object"
+        }
+      ]
+    },
     "ThreadInjectItemsParams": {
       "properties": {
         "items": {
@@ -3203,6 +3309,17 @@
             }
           ],
           "description": "Optional cwd filter or filters; when set, only threads whose session cwd exactly matches one of these paths are returned."
+        },
+        "historyScope": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ThreadHistoryScope"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional history scope for project-aware clients. Omitted returns all matching threads for backwards compatibility."
         },
         "limit": {
           "description": "Optional page size; defaults to a reasonable server-side value.",
@@ -3692,6 +3809,17 @@
               "type": "null"
             }
           ]
+        },
+        "project": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ProjectIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional IDE workspace/project identity to persist with the new thread."
         },
         "sandbox": {
           "anyOf": [

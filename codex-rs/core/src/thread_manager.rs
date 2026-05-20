@@ -40,6 +40,7 @@ use codex_protocol::protocol::Event;
 use codex_protocol::protocol::EventMsg;
 use codex_protocol::protocol::InitialHistory;
 use codex_protocol::protocol::Op;
+use codex_protocol::protocol::ProjectIdentity;
 use codex_protocol::protocol::ResumedHistory;
 use codex_protocol::protocol::RolloutItem;
 use codex_protocol::protocol::SessionConfiguredEvent;
@@ -177,6 +178,7 @@ pub struct StartThreadOptions {
     pub initial_history: InitialHistory,
     pub session_source: Option<SessionSource>,
     pub thread_source: Option<ThreadSource>,
+    pub project: Option<ProjectIdentity>,
     pub dynamic_tools: Vec<codex_protocol::dynamic_tools::DynamicToolSpec>,
     pub persist_extended_history: bool,
     pub metrics_service_name: Option<String>,
@@ -569,6 +571,7 @@ impl ThreadManager {
             initial_history: InitialHistory::New,
             session_source: None,
             thread_source: None,
+            project: None,
             dynamic_tools,
             persist_extended_history,
             metrics_service_name: None,
@@ -595,6 +598,7 @@ impl ThreadManager {
             self.agent_control(),
             session_source,
             thread_source,
+            options.project,
             options.dynamic_tools,
             options.persist_extended_history,
             options.metrics_service_name,
@@ -1032,6 +1036,7 @@ impl ThreadManagerState {
             agent_control,
             session_source,
             thread_source,
+            /*project*/ None,
             Vec::new(),
             persist_extended_history,
             metrics_service_name,
@@ -1066,6 +1071,7 @@ impl ThreadManagerState {
             agent_control,
             session_source,
             thread_source,
+            /*project*/ None,
             Vec::new(),
             /*persist_extended_history*/ false,
             /*metrics_service_name*/ None,
@@ -1101,6 +1107,7 @@ impl ThreadManagerState {
             agent_control,
             session_source,
             thread_source,
+            /*project*/ None,
             Vec::new(),
             persist_extended_history,
             /*metrics_service_name*/ None,
@@ -1136,6 +1143,7 @@ impl ThreadManagerState {
             agent_control,
             self.session_source.clone(),
             thread_source,
+            /*project*/ None,
             dynamic_tools,
             persist_extended_history,
             metrics_service_name,
@@ -1157,6 +1165,7 @@ impl ThreadManagerState {
         agent_control: AgentControl,
         session_source: SessionSource,
         thread_source: Option<ThreadSource>,
+        project: Option<ProjectIdentity>,
         dynamic_tools: Vec<codex_protocol::dynamic_tools::DynamicToolSpec>,
         persist_extended_history: bool,
         metrics_service_name: Option<String>,
@@ -1209,6 +1218,7 @@ impl ThreadManagerState {
             conversation_history: initial_history,
             session_source,
             thread_source,
+            project,
             agent_control,
             dynamic_tools,
             persist_extended_history,

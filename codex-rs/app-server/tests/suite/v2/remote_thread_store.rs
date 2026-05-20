@@ -151,6 +151,7 @@ async fn thread_start_with_non_local_thread_store_does_not_create_local_persiste
                 source_kinds: None,
                 archived: None,
                 cwd: None,
+                history_scope: None,
                 use_state_db_only: false,
                 search_term: None,
             },

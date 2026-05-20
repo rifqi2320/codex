@@ -102,6 +102,7 @@ use codex_protocol::protocol::HasLegacyEvent;
 use codex_protocol::protocol::InterAgentCommunication;
 use codex_protocol::protocol::ItemCompletedEvent;
 use codex_protocol::protocol::ItemStartedEvent;
+use codex_protocol::protocol::ProjectIdentity;
 use codex_protocol::protocol::RawResponseItemEvent;
 use codex_protocol::protocol::ReviewRequest;
 use codex_protocol::protocol::RolloutItem;
@@ -400,6 +401,7 @@ pub(crate) struct CodexSpawnArgs {
     pub(crate) conversation_history: InitialHistory,
     pub(crate) session_source: SessionSource,
     pub(crate) thread_source: Option<ThreadSource>,
+    pub(crate) project: Option<ProjectIdentity>,
     pub(crate) agent_control: AgentControl,
     pub(crate) dynamic_tools: Vec<DynamicToolSpec>,
     pub(crate) persist_extended_history: bool,
@@ -464,6 +466,7 @@ impl Codex {
             conversation_history,
             session_source,
             thread_source,
+            project,
             agent_control,
             dynamic_tools,
             persist_extended_history,
@@ -623,6 +626,7 @@ impl Codex {
             app_server_client_version: None,
             session_source,
             thread_source,
+            project,
             dynamic_tools,
             persist_extended_history,
             inherited_shell_snapshot,

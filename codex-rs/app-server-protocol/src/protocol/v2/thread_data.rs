@@ -1,4 +1,5 @@
 use super::CodexErrorInfo;
+use super::ProjectIdentity;
 use super::ThreadItem;
 use super::ThreadStatus;
 use super::TurnStatus;
@@ -138,6 +139,8 @@ pub struct Thread {
     pub agent_role: Option<String>,
     /// Optional Git metadata captured when the thread was created.
     pub git_info: Option<GitInfo>,
+    /// Optional IDE workspace/project identity captured when the thread was created.
+    pub project: Option<ProjectIdentity>,
     /// Optional user-facing thread title.
     pub name: Option<String>,
     /// Only populated on `thread/resume`, `thread/rollback`, `thread/fork`, and `thread/read`

@@ -657,6 +657,7 @@ async fn lookup_session_target_by_name_with_app_server(
                 source_kinds: Some(vec![ThreadSourceKind::Cli, ThreadSourceKind::VsCode]),
                 archived: Some(false),
                 cwd: None,
+                history_scope: None,
                 use_state_db_only: false,
                 search_term: Some(name.to_string()),
             })
@@ -750,6 +751,7 @@ fn latest_session_lookup_params(
             .then_some(vec![ThreadSourceKind::Cli, ThreadSourceKind::VsCode]),
         archived: Some(false),
         cwd: cwd_filter.map(|cwd| ThreadListCwdFilter::One(cwd.to_string_lossy().to_string())),
+        history_scope: None,
         use_state_db_only: false,
         search_term: None,
     }

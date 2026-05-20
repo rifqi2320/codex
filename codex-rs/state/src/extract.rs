@@ -54,6 +54,7 @@ fn apply_session_meta_from_item(metadata: &mut ThreadMetadata, meta_line: &Sessi
     metadata.agent_nickname = meta_line.meta.agent_nickname.clone();
     metadata.agent_role = meta_line.meta.agent_role.clone();
     metadata.agent_path = meta_line.meta.agent_path.clone();
+    metadata.project = meta_line.meta.project.clone();
     if let Some(provider) = meta_line.meta.model_provider.as_deref() {
         metadata.model_provider = provider.to_string();
     }
@@ -329,6 +330,7 @@ mod tests {
                     base_instructions: None,
                     dynamic_tools: None,
                     memory_mode: None,
+                    project: None,
                 },
                 git: None,
             }),
@@ -448,6 +450,7 @@ mod tests {
                     base_instructions: None,
                     dynamic_tools: None,
                     memory_mode: None,
+                    project: None,
                 },
                 git: None,
             }),
@@ -471,6 +474,7 @@ mod tests {
             agent_path: None,
             agent_nickname: None,
             agent_role: None,
+            project: None,
             model_provider: "openai".to_string(),
             model: None,
             reasoning_effort: None,

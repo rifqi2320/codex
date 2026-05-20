@@ -564,6 +564,7 @@ async fn thread_list_includes_store_thread_without_rollout_path() -> Result<()> 
                 source_kinds: None,
                 archived: None,
                 cwd: None,
+                history_scope: None,
                 use_state_db_only: false,
                 search_term: None,
             },
@@ -887,6 +888,7 @@ async fn thread_name_set_is_reflected_in_read_list_and_resume() -> Result<()> {
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -1287,6 +1289,7 @@ async fn seed_pathless_store_thread(
             forked_from_id: None,
             source: ProtocolSessionSource::Cli,
             thread_source: None,
+            project: None,
             base_instructions: BaseInstructions::default(),
             dynamic_tools: Vec::new(),
             metadata: ThreadPersistenceMetadata {
