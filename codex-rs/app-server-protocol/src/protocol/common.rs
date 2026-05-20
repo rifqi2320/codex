@@ -2316,6 +2316,7 @@ mod tests {
                     agent_nickname: None,
                     agent_role: None,
                     git_info: None,
+                    project: None,
                     name: None,
                     turns: Vec::new(),
                 },

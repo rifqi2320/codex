@@ -182,6 +182,7 @@ mod tests {
             agent_nickname: None,
             agent_role: None,
             git_info: None,
+            project: None,
             name: None,
             turns: vec![Turn {
                 id: "turn-1".to_string(),

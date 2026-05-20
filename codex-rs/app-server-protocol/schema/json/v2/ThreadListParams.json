@@ -8,6 +8,64 @@
       ],
       "type": "string"
     },
+    "ThreadHistoryScope": {
+      "oneOf": [
+        {
+          "properties": {
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "enum": [
+                "currentProject"
+              ],
+              "title": "CurrentProjectThreadHistoryScopeType",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "CurrentProjectThreadHistoryScope",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "allProjects"
+              ],
+              "title": "AllProjectsThreadHistoryScopeType",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "AllProjectsThreadHistoryScope",
+          "type": "object"
+        },
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "unassigned"
+              ],
+              "title": "UnassignedThreadHistoryScopeType",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "UnassignedThreadHistoryScope",
+          "type": "object"
+        }
+      ]
+    },
     "ThreadListCwdFilter": {
       "anyOf": [
         {
@@ -69,6 +127,17 @@
         }
       ],
       "description": "Optional cwd filter or filters; when set, only threads whose session cwd exactly matches one of these paths are returned."
+    },
+    "historyScope": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ThreadHistoryScope"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional history scope for project-aware clients. Omitted returns all matching threads for backwards compatibility."
     },
     "limit": {
       "description": "Optional page size; defaults to a reasonable server-side value.",

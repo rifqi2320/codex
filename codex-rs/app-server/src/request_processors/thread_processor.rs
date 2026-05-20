@@ -1,5 +1,7 @@
 use super::*;
 use crate::error_code::method_not_found;
+use codex_app_server_protocol::ProjectIdentity;
+use codex_app_server_protocol::ThreadHistoryScope;
 use codex_protocol::models::BUILT_IN_PERMISSION_PROFILE_DANGER_FULL_ACCESS;
 use codex_protocol::models::BUILT_IN_PERMISSION_PROFILE_WORKSPACE;
 
@@ -15,6 +17,7 @@ struct ThreadListFilters {
     source_kinds: Option<Vec<ThreadSourceKind>>,
     archived: bool,
     cwd_filters: Option<Vec<PathBuf>>,
+    history_scope: Option<ThreadHistoryScope>,
     search_term: Option<String>,
     use_state_db_only: bool,
 }
@@ -839,6 +842,7 @@ impl ThreadRequestProcessor {
             ephemeral,
             session_start_source,
             thread_source,
+            project,
             environments,
             persist_extended_history,
         } = params;
@@ -894,6 +898,7 @@ impl ThreadRequestProcessor {
                 dynamic_tools,
                 session_start_source,
                 thread_source.map(Into::into),
+                project.map(ProjectIdentity::to_core),
                 environment_selections,
                 service_name,
                 experimental_raw_events,
@@ -978,6 +983,7 @@ impl ThreadRequestProcessor {
         dynamic_tools: Option<Vec<ApiDynamicToolSpec>>,
         session_start_source: Option<codex_app_server_protocol::ThreadStartSource>,
         thread_source: Option<codex_protocol::protocol::ThreadSource>,
+        project: Option<codex_protocol::protocol::ProjectIdentity>,
         environments: Option<Vec<TurnEnvironmentSelection>>,
         service_name: Option<String>,
         experimental_raw_events: bool,
@@ -1096,6 +1102,7 @@ impl ThreadRequestProcessor {
                 },
                 session_source: None,
                 thread_source,
+                project,
                 dynamic_tools: core_dynamic_tools,
                 persist_extended_history: false,
                 metrics_service_name: service_name,
@@ -1793,6 +1800,7 @@ impl ThreadRequestProcessor {
             source_kinds,
             archived,
             cwd,
+            history_scope,
             use_state_db_only,
             search_term,
         } = params;
@@ -1818,6 +1826,7 @@ impl ThreadRequestProcessor {
                     source_kinds,
                     archived: archived.unwrap_or(false),
                     cwd_filters,
+                    history_scope,
                     search_term,
                     use_state_db_only,
                 },
@@ -3299,6 +3308,7 @@ impl ThreadRequestProcessor {
             source_kinds,
             archived,
             cwd_filters,
+            history_scope,
             search_term,
             use_state_db_only,
         } = filters;
@@ -3359,6 +3369,7 @@ impl ThreadRequestProcessor {
                             path_utils::paths_match_after_normalization(&it.cwd, expected_cwd)
                         })
                     })
+                    && history_scope_matches(&it, history_scope.as_ref())
                 {
                     filtered.push(it);
                     if filtered.len() >= remaining {
@@ -3776,6 +3787,7 @@ pub(crate) fn thread_from_stored_thread(
         source: source.into(),
         thread_source: thread.thread_source.map(Into::into),
         git_info,
+        project: thread.project.map(Into::into),
         name: thread.name,
         turns: Vec::new(),
     };
@@ -3899,6 +3911,17 @@ fn summary_from_thread_metadata(metadata: &ThreadMetadata) -> ConversationSummar
     )
 }
 
+fn history_scope_matches(thread: &StoredThread, scope: Option<&ThreadHistoryScope>) -> bool {
+    match scope {
+        None | Some(ThreadHistoryScope::AllProjects) => true,
+        Some(ThreadHistoryScope::CurrentProject { project_id }) => thread
+            .project
+            .as_ref()
+            .is_some_and(|project| project.project_id.as_ref() == project_id.as_ref()),
+        Some(ThreadHistoryScope::Unassigned) => thread.project.is_none(),
+    }
+}
+
 fn preview_from_rollout_items(items: &[RolloutItem]) -> String {
     items
         .iter()
@@ -3980,6 +4003,7 @@ fn build_thread_from_snapshot(
         source: config_snapshot.session_source.clone().into(),
         thread_source: config_snapshot.thread_source.map(Into::into),
         git_info: None,
+        project: config_snapshot.project.clone().map(Into::into),
         name: None,
         turns: Vec::new(),
     }

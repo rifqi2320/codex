@@ -8,6 +8,7 @@ use codex_protocol::models::BaseInstructions;
 use codex_protocol::openai_models::ReasoningEffort;
 use codex_protocol::protocol::AskForApproval;
 use codex_protocol::protocol::GitInfo;
+use codex_protocol::protocol::ProjectIdentity;
 use codex_protocol::protocol::RolloutItem;
 use codex_protocol::protocol::SandboxPolicy;
 use codex_protocol::protocol::SessionSource;
@@ -76,6 +77,8 @@ pub struct CreateThreadParams {
     pub source: SessionSource,
     /// Optional analytics source classification for this thread.
     pub thread_source: Option<ThreadSource>,
+    /// Optional IDE workspace/project identity captured at creation.
+    pub project: Option<ProjectIdentity>,
     /// Base instructions persisted in session metadata.
     pub base_instructions: BaseInstructions,
     /// Dynamic tools available to the thread at startup.
@@ -358,6 +361,8 @@ pub struct StoredThread {
     pub agent_role: Option<String>,
     /// Optional canonical path for thread-spawn sub-agents.
     pub agent_path: Option<String>,
+    /// Optional IDE workspace/project identity captured at creation.
+    pub project: Option<ProjectIdentity>,
     /// Optional Git metadata captured for the thread.
     pub git_info: Option<GitInfo>,
     /// Approval mode captured for the thread.
@@ -479,6 +484,13 @@ pub struct ThreadMetadataPatch {
         with = "optional_option"
     )]
     pub agent_path: ClearableField<String>,
+    /// Replacement IDE workspace/project identity.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        with = "optional_option"
+    )]
+    pub project: ClearableField<ProjectIdentity>,
     /// Working directory.
     pub cwd: Option<PathBuf>,
     /// CLI version that created the thread.
@@ -548,6 +560,9 @@ impl ThreadMetadataPatch {
         if next.agent_path.is_some() {
             self.agent_path = next.agent_path;
         }
+        if next.project.is_some() {
+            self.project = next.project;
+        }
         if next.cwd.is_some() {
             self.cwd = next.cwd;
         }
@@ -594,6 +609,7 @@ impl ThreadMetadataPatch {
             && self.agent_nickname.is_none()
             && self.agent_role.is_none()
             && self.agent_path.is_none()
+            && self.project.is_none()
             && self.cwd.is_none()
             && self.cli_version.is_none()
             && self.approval_mode.is_none()

@@ -2164,6 +2164,7 @@ mod tests {
             agent_nickname: None,
             agent_role: None,
             agent_path: None,
+            project: None,
             git_info: None,
             approval_mode: AskForApproval::OnRequest,
             sandbox_policy: SandboxPolicy::new_read_only_policy(),

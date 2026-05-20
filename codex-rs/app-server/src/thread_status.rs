@@ -905,6 +905,7 @@ mod tests {
             source,
             thread_source: None,
             git_info: None,
+            project: None,
             name: None,
             turns: Vec::new(),
         }

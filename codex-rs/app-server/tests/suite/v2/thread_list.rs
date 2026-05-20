@@ -91,6 +91,7 @@ async fn list_threads_with_sort(
             source_kinds,
             archived,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -531,6 +532,7 @@ async fn thread_list_respects_cwd_filters() -> Result<()> {
                 first_target_cwd.to_string_lossy().into_owned(),
                 second_target_cwd.to_string_lossy().into_owned(),
             ])),
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -640,6 +642,7 @@ sqlite = true
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: Some("needle".to_string()),
         })
@@ -701,6 +704,7 @@ sqlite = true
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -739,6 +743,7 @@ sqlite = true
             cwd: Some(ThreadListCwdFilter::One(
                 stale_cwd.to_string_lossy().into_owned(),
             )),
+            history_scope: None,
             use_state_db_only: true,
             search_term: None,
         })
@@ -768,6 +773,7 @@ sqlite = true
             cwd: Some(ThreadListCwdFilter::One(
                 stale_cwd.to_string_lossy().into_owned(),
             )),
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })
@@ -1463,6 +1469,7 @@ async fn thread_list_backwards_cursor_can_seed_forward_delta_sync() -> Result<()
                 source_kinds: None,
                 archived: None,
                 cwd: None,
+                history_scope: None,
                 use_state_db_only: false,
                 search_term: None,
             })
@@ -1505,6 +1512,7 @@ async fn thread_list_backwards_cursor_can_seed_forward_delta_sync() -> Result<()
                 source_kinds: None,
                 archived: None,
                 cwd: None,
+                history_scope: None,
                 use_state_db_only: false,
                 search_term: None,
             })
@@ -1743,6 +1751,7 @@ async fn thread_list_invalid_cursor_returns_error() -> Result<()> {
             source_kinds: None,
             archived: None,
             cwd: None,
+            history_scope: None,
             use_state_db_only: false,
             search_term: None,
         })

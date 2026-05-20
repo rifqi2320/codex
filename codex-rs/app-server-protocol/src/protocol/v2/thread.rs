@@ -34,6 +34,79 @@ pub enum ThreadStartSource {
     Clear,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "v2/")]
+pub struct ProjectIdentity {
+    #[ts(optional = nullable)]
+    pub project_id: Option<String>,
+    pub project_kind: ProjectKind,
+    pub display_name: String,
+    #[ts(optional = nullable)]
+    pub workspace_file_uri: Option<String>,
+    pub root_uris: Vec<String>,
+    #[ts(type = "number")]
+    pub fingerprint_version: i64,
+}
+
+impl ProjectIdentity {
+    pub fn to_core(self) -> codex_protocol::protocol::ProjectIdentity {
+        codex_protocol::protocol::ProjectIdentity {
+            project_id: self.project_id,
+            project_kind: self.project_kind.to_core(),
+            display_name: self.display_name,
+            workspace_file_uri: self.workspace_file_uri,
+            root_uris: self.root_uris,
+            fingerprint_version: self.fingerprint_version,
+        }
+    }
+}
+
+impl From<codex_protocol::protocol::ProjectIdentity> for ProjectIdentity {
+    fn from(value: codex_protocol::protocol::ProjectIdentity) -> Self {
+        Self {
+            project_id: value.project_id,
+            project_kind: value.project_kind.into(),
+            display_name: value.display_name,
+            workspace_file_uri: value.workspace_file_uri,
+            root_uris: value.root_uris,
+            fingerprint_version: value.fingerprint_version,
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(rename_all = "camelCase", export_to = "v2/")]
+pub enum ProjectKind {
+    SingleFolder,
+    MultiRoot,
+    WorkspaceFile,
+    Unscoped,
+}
+
+impl ProjectKind {
+    pub fn to_core(self) -> codex_protocol::protocol::ProjectKind {
+        match self {
+            Self::SingleFolder => codex_protocol::protocol::ProjectKind::SingleFolder,
+            Self::MultiRoot => codex_protocol::protocol::ProjectKind::MultiRoot,
+            Self::WorkspaceFile => codex_protocol::protocol::ProjectKind::WorkspaceFile,
+            Self::Unscoped => codex_protocol::protocol::ProjectKind::Unscoped,
+        }
+    }
+}
+
+impl From<codex_protocol::protocol::ProjectKind> for ProjectKind {
+    fn from(value: codex_protocol::protocol::ProjectKind) -> Self {
+        match value {
+            codex_protocol::protocol::ProjectKind::SingleFolder => Self::SingleFolder,
+            codex_protocol::protocol::ProjectKind::MultiRoot => Self::MultiRoot,
+            codex_protocol::protocol::ProjectKind::WorkspaceFile => Self::WorkspaceFile,
+            codex_protocol::protocol::ProjectKind::Unscoped => Self::Unscoped,
+        }
+    }
+}
+
 #[derive(Serialize, Debug, Clone, PartialEq, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "v2/")]
@@ -140,6 +213,9 @@ pub struct ThreadStartParams {
     /// Optional client-supplied analytics source classification for this thread.
     #[ts(optional = nullable)]
     pub thread_source: Option<ThreadSource>,
+    /// Optional IDE workspace/project identity to persist with the new thread.
+    #[ts(optional = nullable)]
+    pub project: Option<ProjectIdentity>,
     /// Optional sticky environments for this thread.
     ///
     /// Omitted selects the default environment when environment access is
@@ -874,6 +950,10 @@ pub struct ThreadListParams {
     /// exactly matches one of these paths are returned.
     #[ts(optional = nullable, type = "string | Array<string> | null")]
     pub cwd: Option<ThreadListCwdFilter>,
+    /// Optional history scope for project-aware clients. Omitted returns all
+    /// matching threads for backwards compatibility.
+    #[ts(optional = nullable)]
+    pub history_scope: Option<ThreadHistoryScope>,
     /// If true, return from the state DB without scanning JSONL rollouts to
     /// repair thread metadata. Omitted or false preserves scan-and-repair
     /// behavior.
@@ -889,6 +969,20 @@ pub struct ThreadListParams {
 pub enum ThreadListCwdFilter {
     One(String),
     Many(Vec<String>),
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, JsonSchema, TS)]
+#[serde(tag = "type", rename_all = "camelCase")]
+#[ts(tag = "type", rename_all = "camelCase", export_to = "v2/")]
+pub enum ThreadHistoryScope {
+    CurrentProject {
+        #[serde(rename = "projectId")]
+        #[ts(optional = nullable)]
+        #[ts(rename = "projectId")]
+        project_id: Option<String>,
+    },
+    AllProjects,
+    Unassigned,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, JsonSchema, TS)]

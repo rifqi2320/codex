@@ -98,6 +98,54 @@
       ],
       "type": "string"
     },
+    "ProjectIdentity": {
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "fingerprintVersion": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectKind": {
+          "$ref": "#/definitions/ProjectKind"
+        },
+        "rootUris": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "workspaceFileUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "displayName",
+        "fingerprintVersion",
+        "projectKind",
+        "rootUris"
+      ],
+      "type": "object"
+    },
+    "ProjectKind": {
+      "enum": [
+        "singleFolder",
+        "multiRoot",
+        "workspaceFile",
+        "unscoped"
+      ],
+      "type": "string"
+    },
     "SandboxMode": {
       "enum": [
         "read-only",
@@ -211,6 +259,17 @@
           "type": "null"
         }
       ]
+    },
+    "project": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ProjectIdentity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional IDE workspace/project identity to persist with the new thread."
     },
     "sandbox": {
       "anyOf": [

@@ -2533,6 +2533,54 @@
         }
       ]
     },
+    "ProjectIdentity": {
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "fingerprintVersion": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectKind": {
+          "$ref": "#/definitions/ProjectKind"
+        },
+        "rootUris": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "workspaceFileUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "displayName",
+        "fingerprintVersion",
+        "projectKind",
+        "rootUris"
+      ],
+      "type": "object"
+    },
+    "ProjectKind": {
+      "enum": [
+        "singleFolder",
+        "multiRoot",
+        "workspaceFile",
+        "unscoped"
+      ],
+      "type": "string"
+    },
     "RateLimitReachedType": {
       "enum": [
         "rate_limit_reached",
@@ -3107,6 +3155,17 @@
         "preview": {
           "description": "Usually the first user message in the thread, if available.",
           "type": "string"
+        },
+        "project": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ProjectIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional IDE workspace/project identity captured when the thread was created."
         },
         "sessionId": {
           "description": "Session id shared by threads that belong to the same session tree.",

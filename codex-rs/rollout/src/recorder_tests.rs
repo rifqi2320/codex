@@ -98,6 +98,7 @@ async fn state_db_init_backfills_before_returning() -> anyhow::Result<()> {
             base_instructions: None,
             dynamic_tools: None,
             memory_mode: None,
+            project: None,
         },
         git: None,
     };
@@ -370,6 +371,7 @@ async fn recorder_materializes_on_flush_with_pending_items() -> std::io::Result<
             /*forked_from_id*/ None,
             SessionSource::Exec,
             /*thread_source*/ None,
+            /*project*/ None,
             BaseInstructions::default(),
             Vec::new(),
         ),
@@ -449,6 +451,7 @@ async fn persist_reports_filesystem_error_and_retries_buffered_items() -> std::i
             /*forked_from_id*/ None,
             SessionSource::Exec,
             /*thread_source*/ None,
+            /*project*/ None,
             BaseInstructions::default(),
             Vec::new(),
         ),

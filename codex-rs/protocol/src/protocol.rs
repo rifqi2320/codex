@@ -2644,6 +2644,9 @@ pub struct SessionMeta {
     pub dynamic_tools: Option<Vec<DynamicToolSpec>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub memory_mode: Option<String>,
+    /// Optional IDE workspace/project identity captured when the session was created.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project: Option<ProjectIdentity>,
 }
 
 impl Default for SessionMeta {
@@ -2664,8 +2667,31 @@ impl Default for SessionMeta {
             base_instructions: None,
             dynamic_tools: None,
             memory_mode: None,
+            project: None,
         }
     }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectIdentity {
+    pub project_id: Option<String>,
+    pub project_kind: ProjectKind,
+    pub display_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workspace_file_uri: Option<String>,
+    #[serde(default)]
+    pub root_uris: Vec<String>,
+    pub fingerprint_version: i64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, JsonSchema, TS)]
+#[serde(rename_all = "kebab-case")]
+pub enum ProjectKind {
+    SingleFolder,
+    MultiRoot,
+    WorkspaceFile,
+    Unscoped,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, JsonSchema, TS)]

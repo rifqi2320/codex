@@ -216,6 +216,7 @@ async fn apply_metadata_update(
                 builder.agent_nickname = patch.agent_nickname.clone().flatten();
                 builder.agent_role = patch.agent_role.clone().flatten();
                 builder.agent_path = patch.agent_path.clone().flatten();
+                builder.project = patch.project.clone().flatten();
                 builder.cwd = patch.cwd.clone().map(normalize_cwd).unwrap_or_default();
                 builder.cli_version = patch.cli_version.clone();
                 let mut metadata = builder.build(store.config.default_model_provider_id.as_str());
@@ -265,6 +266,9 @@ async fn apply_metadata_update(
             }
             if let Some(agent_path) = patch.agent_path {
                 metadata.agent_path = agent_path;
+            }
+            if let Some(project) = patch.project {
+                metadata.project = project;
             }
             if let Some(cwd) = patch.cwd {
                 metadata.cwd = normalize_cwd(cwd);
@@ -387,6 +391,7 @@ fn has_observed_metadata_facts(patch: &ThreadMetadataPatch) -> bool {
         || patch.agent_nickname.is_some()
         || patch.agent_role.is_some()
         || patch.agent_path.is_some()
+        || patch.project.is_some()
         || patch.cwd.is_some()
         || patch.cli_version.is_some()
         || patch.approval_mode.is_some()

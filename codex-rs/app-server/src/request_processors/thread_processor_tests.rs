@@ -408,6 +408,7 @@ mod thread_processor_behavior_tests {
             agent_nickname: None,
             agent_role: None,
             agent_path: None,
+            project: None,
             git_info: None,
             approval_mode: AskForApproval::OnRequest,
             sandbox_policy: SandboxPolicy::new_read_only_policy(),
@@ -426,6 +427,92 @@ mod thread_processor_behavior_tests {
             summary.updated_at.as_deref(),
             Some("2025-01-02T03:04:06.789Z")
         );
+    }
+
+    #[test]
+    fn history_scope_matches_project_identity() {
+        use codex_protocol::protocol::ProjectIdentity;
+        use codex_protocol::protocol::ProjectKind;
+
+        fn project(project_id: Option<&str>, display_name: &str) -> ProjectIdentity {
+            ProjectIdentity {
+                project_id: project_id.map(str::to_string),
+                project_kind: if project_id.is_some() {
+                    ProjectKind::MultiRoot
+                } else {
+                    ProjectKind::Unscoped
+                },
+                display_name: display_name.to_string(),
+                workspace_file_uri: None,
+                root_uris: Vec::new(),
+                fingerprint_version: 1,
+            }
+        }
+
+        fn stored_thread(project: Option<ProjectIdentity>) -> StoredThread {
+            StoredThread {
+                thread_id: ThreadId::from_string("00000000-0000-0000-0000-000000000123")
+                    .expect("valid thread"),
+                rollout_path: None,
+                forked_from_id: None,
+                preview: String::new(),
+                name: None,
+                model_provider: "openai".to_string(),
+                model: None,
+                reasoning_effort: None,
+                created_at: Utc::now(),
+                updated_at: Utc::now(),
+                archived_at: None,
+                cwd: PathBuf::from("/tmp"),
+                cli_version: "0.0.0".to_string(),
+                source: SessionSource::Cli,
+                thread_source: None,
+                agent_nickname: None,
+                agent_role: None,
+                agent_path: None,
+                project,
+                git_info: None,
+                approval_mode: AskForApproval::OnRequest,
+                sandbox_policy: SandboxPolicy::new_read_only_policy(),
+                token_usage: None,
+                first_user_message: None,
+                history: None,
+            }
+        }
+
+        let current_project = ThreadHistoryScope::CurrentProject {
+            project_id: Some("workspace-a".to_string()),
+        };
+        let unscoped_project = ThreadHistoryScope::CurrentProject { project_id: None };
+
+        assert!(history_scope_matches(
+            &stored_thread(Some(project(Some("workspace-a"), "Workspace A"))),
+            Some(&current_project),
+        ));
+        assert!(!history_scope_matches(
+            &stored_thread(Some(project(Some("workspace-b"), "Workspace B"))),
+            Some(&current_project),
+        ));
+        assert!(!history_scope_matches(
+            &stored_thread(None),
+            Some(&current_project),
+        ));
+        assert!(history_scope_matches(
+            &stored_thread(Some(project(None, "No Workspace"))),
+            Some(&unscoped_project),
+        ));
+        assert!(history_scope_matches(
+            &stored_thread(None),
+            Some(&ThreadHistoryScope::Unassigned),
+        ));
+        assert!(!history_scope_matches(
+            &stored_thread(Some(project(Some("workspace-a"), "Workspace A"))),
+            Some(&ThreadHistoryScope::Unassigned),
+        ));
+        assert!(history_scope_matches(
+            &stored_thread(Some(project(Some("workspace-a"), "Workspace A"))),
+            Some(&ThreadHistoryScope::AllProjects),
+        ));
     }
 
     #[test]
@@ -677,6 +764,7 @@ mod thread_processor_behavior_tests {
             },
             session_source: SessionSource::Cli,
             thread_source: None,
+            project: None,
         };
 
         assert_eq!(
